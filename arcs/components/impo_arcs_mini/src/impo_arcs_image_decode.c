@@ -45,16 +45,17 @@ static void *decode_realloc(void *ptr,size_t n)
 #define STBI_NO_HDR
 #define STBI_NO_SIMD
 #define STBI_NO_THREAD_LOCALS
-#if defined(__GNUC__)
-/* GCC diagnoses feature-disabled static API declarations at end of TU. */
-#define STBIDEF static __attribute__((unused))
-#endif
 #define STB_IMAGE_STATIC
 #define STB_IMAGE_IMPLEMENTATION
+#if defined(__clang__)
 #pragma GCC diagnostic push
+#endif
+/* GCC emits disabled static-declaration warnings at end of this TU. */
 #pragma GCC diagnostic ignored "-Wunused-function"
 #include "../third_party/stb_image.h"
+#if defined(__clang__)
 #pragma GCC diagnostic pop
+#endif
 
 uint16_t *impo_arcs_image_decode(const uint8_t *data,size_t bytes,
                                unsigned *width,unsigned *height,const char **why)

@@ -45,6 +45,10 @@ static void *decode_realloc(void *ptr,size_t n)
 #define STBI_NO_HDR
 #define STBI_NO_SIMD
 #define STBI_NO_THREAD_LOCALS
+#if defined(__GNUC__)
+/* GCC diagnoses feature-disabled static API declarations at end of TU. */
+#define STBIDEF static __attribute__((unused))
+#endif
 #define STB_IMAGE_STATIC
 #define STB_IMAGE_IMPLEMENTATION
 #pragma GCC diagnostic push

@@ -248,12 +248,12 @@ static size_t xStreamBufferReceive(StreamBufferHandle_t, void *dst, size_t want,
     return n;
 }
 
-static char sent[1 << 20];
-static size_t sent_len, part_len[256], nparts;
-static bool part_end[256];
+static char sent[1 << 24];
+static size_t sent_len, part_len[4096], nparts;
+static bool part_end[4096];
 static bool send_body(int64_t id, const uint8_t *data, size_t len, bool end_body)
 {
-    CHECK(id == 7 && nparts < 256 && sent_len + len <= sizeof(sent));
+    CHECK(id == 7 && nparts < 4096 && sent_len + len <= sizeof(sent));
     CHECK(!nparts || !part_end[nparts - 1]);
     memcpy(sent + sent_len, data, len);
     sent_len += len;
@@ -285,7 +285,7 @@ HATCH_MAIN = r'''
 int main(int argc, char **argv)
 {
     CHECK(argc == 4);
-    size_t step = strtoul(argv[1], nullptr, 10), cap = 1 << 21;
+    size_t step = strtoul(argv[1], nullptr, 10), cap = 1 << 24;
     bool release = argv[2][0] == '1';
     for (char *p = argv[3]; *p && *p != '-' && sched_n < 16; p += strcspn(p, ",") + (p[strcspn(p, ",")] == ',')) {
         sched[sched_n++] = strtoul(p, nullptr, 10);
@@ -362,7 +362,7 @@ class HatchVoiceNote(NoteRequestAssertions, unittest.TestCase):
 typedef struct fake_stream *StreamBufferHandle_t;
 ''' + constants + line('enum kind_t') + line('enum mark_t') + types + HATCH_DRIVER + note + HATCH_MAIN
         (out / 'note.cpp').write_text(code)
-        flags = ['-Wall', '-Wextra', '-Werror', *SANITIZE,
+        flags = ['-Wall', '-Wextra', '-Werror', *SANITIZE, *getattr(cls, 'EXTRA_FLAGS', []),
                  '-I', str(ROOT / 'tests'), '-I', str(IMPO),
                  '-I', str(ROOT / 'components/minimp3/include')]
         cc = shlex.split(os.environ.get('CC', 'cc'))

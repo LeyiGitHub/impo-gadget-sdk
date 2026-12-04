@@ -204,6 +204,16 @@ menu "Impo"
             GPIO, and set that GPIO here. -1 leaves push-to-talk recording
             silence.
 
+    config IMPO_PTT_MAX_SECONDS
+        int "Maximum push-to-talk recording in seconds"
+        depends on IMPO_ENABLED
+        range 1 180 if IMPO_DISABLE_SAVED_NOTES && IMPO_HATCH && SPIRAM
+        range 1 15
+        default 15
+        help
+            Profiles above 15 seconds must stream with saved-note retries
+            disabled, rather than allocate a full-length PCM recording.
+
     config IMPO_DISABLE_SAVED_NOTES
         bool "Disable automatic retry of recorded voice notes"
         depends on IMPO_ENABLED

@@ -1,21 +1,26 @@
 {
   "sdk_repository": "https://github.com/impoai/impo-gadget-sdk",
   "sdk_commit": "90d1fbd5939f00eadd3f867d9cf7c15f779a7065",
-  "firmware_version": "0.1.1",
+  "firmware_version": "0.1.2",
   "idf_version": "6.0.1",
   "source_files": {
-    "esp32/components/impo/Kconfig": "9464dc51ef023532bbcb594d4acb527d214ee9c9d5ef9d7a1fe0bfa12e72daaf",
+    "esp32/tests/test_impo_voice_note.py": "347ef7b5c9a794e2dc36e8681a58f918383114ee78dfc29ef58bd9bd2c201610",
+    "esp32/components/impo/impo_chat_session.cpp": "5f1e939f97cede19528edbb674b1c3c0bfad7f48e2fc8cea8f802447c7545058",
     "esp32/components/impo/CMakeLists.txt": "99d68a49f4748e5860daeee14735952845caad0a53fee7f1738f6bd7cb24be56",
-    "esp32/components/impo/impo_voice.c": "26e2e10243462d8e8cfa27fb6ee4f28ce14e46694cc8ca502ef4d6be30a7d497",
+    "esp32/components/impo/impo_voice.c": "0f51aa3b91fd65a3cf3cb06786eadaaa2b25690ba69c6f9b03daeb5bab12ecaa",
+    "esp32/components/impo/Kconfig": "927872019ac4866cde485eb6ab2370556f939ba8e7aa1d67f70d72ce06394cac",
     "esp32/components/impo/boards/board_sensecap_watcher.c": "b0db17cfa992d9c4df04dd83485e3797adc752200e5667f61e81ddc88755ea10",
-    "esp32/components/impo/watcher_description.json": "fe5b8c8c1e8e4421037124fba7f66590e6dd822e235b27672e5351a26ecdfc50"
+    "esp32/components/impo/impo_recording_limits.h": "290b5d1f38b5bb3eacc66cf9eeef749786c960b59ee51541e9b018400df89fff",
+    "esp32/components/impo/watcher_description.json": "2e9e6d867adf4049e7d2fdd4ac2425d11b02e5a957a176766e581eb06bcd17f8",
+    "esp32/tests/test_watcher_long_note.py": "5f739663d7b95796045296508d52c277b0a86f12e32f5a1aeb89c2f3f44105be"
   },
   "component_lock_sha256": "db8b6ac2f0a49a9d6637b9df650a48e2e7014704c1578b9e5256419d730d9371",
   "deployed_application": {
     "bytes": 3149824,
-    "sha256": "361ba238dce59a43a50ffde01efadf4a433211eb84c3e9018d6452f004670c86",
-    "note": "Hash of the image accepted on the original unit; rebuild output can differ with build paths or generated metadata."
+    "sha256": "8f554555a278eb40e38f2b1ea48da38a75ad134bbcd7c5c42c151e025b6c4ac5",
+    "note": "Application written and independently verified; physical three-minute cloud acceptance is recorded in ACCEPTANCE.json."
   },
   "published_repository": "https://github.com/LeyiGitHub/impo-gadget-sdk",
-  "published_branch": "codex/watcher-impo-0.1.1-20261127"
+  "published_branch": "codex/watcher-ptt-3min-20261204",
+  "ptt_max_seconds": 180
 }

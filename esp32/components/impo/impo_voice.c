@@ -41,9 +41,11 @@
 
 static const char *TAG = "impo_voice";
 
-#define MAX_SECS 15
+#include "impo_recording_limits.h"
+
+#define MAX_SECS IMPO_PTT_MAX_SECONDS
 #define TAIL_FRAMES (IMPO_AUDIO_RATE * 12 / 100)   /* capture lag + poll interval, stops before the release click */
-#define MAX_FRAMES (IMPO_AUDIO_RATE * MAX_SECS)
+#define MAX_FRAMES (IMPO_AUDIO_RATE * MAX_SECS + PRE_CHUNKS * IMPO_AUDIO_CHUNK)
 #define MIN_HELD_FRAMES (IMPO_AUDIO_RATE * 3 / 10)   /* shorter presses are taps, not speech */
 #if CONFIG_IMPO_BOARD_M5STACK_CARDPUTER_ADV || CONFIG_IMPO_BOARD_AI_PASSPORT
 #define PRE_CHUNKS 6                                   /* 120 ms; a 320 ms upload burst stalls on the ADV and C3 */
@@ -277,7 +279,7 @@ static bool record(bool barge_in, size_t *held, char *why, size_t cap)
     }
     size_t pre = n;
     bool released = false;
-    size_t stop_at = MAX_FRAMES;
+    size_t stop_at = pre + IMPO_AUDIO_RATE * MAX_SECS;
     while (n + IMPO_AUDIO_CHUNK <= stop_at) {
         if (impo_audio_read(s_chunk, IMPO_AUDIO_CHUNK) != ESP_OK) {
             break;
@@ -309,7 +311,7 @@ static bool record(bool barge_in, size_t *held, char *why, size_t cap)
             ESP_LOGI(TAG, "Impo in reach: streaming the note so far");
             go_live();
         }
-        impo_state_set_progress((float)n / MAX_FRAMES);
+        impo_state_set_progress((float)(n - pre) / (IMPO_AUDIO_RATE * MAX_SECS));
         if (!heard && ok && tick) {
             impo_state_set_caption("%s %.1fs", s_live ? "LISTENING" : "RECORDING", (double)n / IMPO_AUDIO_RATE);
         }
@@ -319,7 +321,8 @@ static bool record(bool barge_in, size_t *held, char *why, size_t cap)
          */
         if (!released && got_event(IMPO_PTT_UP)) {
             released = true;
-            stop_at = n + TAIL_FRAMES < MAX_FRAMES ? n + TAIL_FRAMES : MAX_FRAMES;
+            size_t limit = pre + IMPO_AUDIO_RATE * MAX_SECS;
+            stop_at = n + TAIL_FRAMES < limit ? n + TAIL_FRAMES : limit;
         }
     }
     impo_state_set_level(0);

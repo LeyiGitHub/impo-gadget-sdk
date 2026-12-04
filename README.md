@@ -16,7 +16,7 @@ limitations under the License.
 
 # Impo Gadgets
 
-This branch includes the physically accepted **SenseCAP Watcher 0.1.1** profile.
+This branch includes the **SenseCAP Watcher 0.1.2 / 180-second PTT** profile.
 See [Watcher source, build and acceptance notes](watcher/README.md) for the
 ESP-IDF 6.0.1 build, Chinese display, wheel push-to-talk and speech tests.
 Camera support is disabled pending a successful hardware test.

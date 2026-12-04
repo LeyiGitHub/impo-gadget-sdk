@@ -124,7 +124,8 @@ static const char *TAG = "impo_chat_session";
  * server transcribes it. Set to 0 to stream to /api/voice/dictation instead.
  */
 #define VOICE_NOTE 1
-#define NOTE_MAX_BYTES (MIC_RATE * 2 * 20) /* 20 s of 16 kHz PCM; Impo stops at 15 */
+#include "impo_recording_limits.h"
+#define NOTE_MAX_BYTES (MIC_RATE * 2 * IMPO_NOTE_MAX_SECONDS)
 #define NOTE_PART_BYTES (DICT_CHUNK_BYTES / 4 * 3)   /* staged AAC that base64s to one body chunk */
 #define NOTE_FLUSH_FRAMES 2                /* silence after the last frame brings out what the encoder holds */
 
@@ -1785,7 +1786,9 @@ static void check_turn(void)
         return;
     }
     bool text = s_turn.text;
-    if (t - s_turn.start_us > (text ? TEXT_TURN_CAP_US : TURN_CAP_US)) {
+    /* Recording time is not part of the voice reply/playback allowance. */
+    int64_t reply_start_us = text ? s_turn.start_us : s_turn.chat_us;
+    if (t - reply_start_us > (text ? TEXT_TURN_CAP_US : TURN_CAP_US)) {
         ESP_LOGW(TAG, "turn hit the time cap");
         /* A voice turn that waited out the cap on a busy agent got no reply at all. */
         if (!text && !s_turn.nmsgs) {
